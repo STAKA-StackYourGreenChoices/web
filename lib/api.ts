@@ -1,4 +1,6 @@
 import "server-only";
+import { headers as requestHeaders } from "next/headers";
+import { forwardedClientIp } from "./client-ip";
 import { getAccessToken } from "./session";
 
 export const API_URL = (process.env.API_URL ?? "http://localhost:7070").replace(
@@ -11,6 +13,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly messages: string[],
+    readonly retryAfter?: number,
   ) {
     super(messages[0] ?? `Request failed (${status})`);
   }
@@ -28,6 +31,8 @@ interface RequestOptions {
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const token = options.token === undefined ? await getAccessToken() : options.token;
   const headers: Record<string, string> = { accept: "application/json" };
+  const ip = forwardedClientIp(await requestHeaders());
+  if (ip) headers["x-forwarded-for"] = ip;
   if (token) headers.authorization = `Bearer ${token}`;
   if (options.json !== undefined) headers["content-type"] = "application/json";
 
@@ -51,7 +56,8 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   const body: unknown = text ? safeJson(text) : undefined;
 
   if (!response.ok) {
-    throw new ApiError(response.status, extractMessages(body, response.status));
+    const retry = Number(response.headers.get("retry-after"));
+    throw new ApiError(response.status, extractMessages(body, response.status), retry > 0 ? retry : undefined);
   }
   return body as T;
 }
@@ -59,8 +65,12 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 /** Raw response for non-JSON payloads such as the CSV template. */
 export async function apiRaw(path: string): Promise<Response> {
   const token = await getAccessToken();
+  const headers: Record<string, string> = {};
+  if (token) headers.authorization = `Bearer ${token}`;
+  const ip = forwardedClientIp(await requestHeaders());
+  if (ip) headers["x-forwarded-for"] = ip;
   return fetch(`${API_URL}${path}`, {
-    headers: token ? { authorization: `Bearer ${token}` } : {},
+    headers,
     cache: "no-store",
   });
 }

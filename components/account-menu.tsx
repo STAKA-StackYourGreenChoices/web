@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { LogOut, UserRound } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
@@ -36,6 +37,7 @@ export function AccountMenu({ name, email }: { name: string; email: string }) {
           <span className="truncate text-xs text-ink-muted">{email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild><Link href="/account" className="min-h-11">Account settings</Link></DropdownMenuItem>
         <form action={logout}>
           <DropdownMenuItem asChild>
             <button type="submit" className="w-full min-h-11 sm:min-h-9">
