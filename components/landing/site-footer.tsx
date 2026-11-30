@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LegalLinks } from "@/components/legal-links";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 
@@ -39,6 +40,7 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
           <span>Stack Your Green Choices</span>
         </div>
         <p>&copy; {new Date().getFullYear()} STAKA</p>
+        <LegalLinks />
       </div>
     </footer>
   );

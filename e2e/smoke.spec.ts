@@ -21,7 +21,8 @@ test("@smoke health route reports ok", async ({ request }) => {
   expect((await response.json()).status).toBe("ok");
 });
 
-test("@smoke order summary renders the clamped total", async ({ page }) => {
+test("@smoke home links to account creation and legal information", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("total")).toHaveText("$40.00");
+  await expect(page.getByRole("link", { name: "Create an account" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy");
 });

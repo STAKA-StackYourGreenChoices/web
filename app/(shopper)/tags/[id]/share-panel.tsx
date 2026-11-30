@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ShareLink } from "@/lib/types";
 import { shareTag, stopSharing } from "../../actions";
+import { LegalLinks } from "@/components/legal-links";
 
 interface Props {
   cardId: string;
@@ -199,6 +200,7 @@ export function SharePanel({ cardId, productName, verified, share, origin }: Pro
           </div>
         </>
       )}
+      <LegalLinks />
     </section>
   );
 }

@@ -40,8 +40,8 @@ export function HowItWorks() {
             </dd>
           </div>
           <div className="col-span-2 flex items-center gap-2 bg-tag px-4 py-3 text-sm">
-            <BadgeCheck className="size-4 shrink-0 text-moss" aria-hidden />
-            Verified by Global Organic Textile Standard
+            <dt className="sr-only">Verification</dt>
+            <dd className="flex items-center gap-2"><BadgeCheck className="size-4 shrink-0 text-moss" aria-hidden />Verified by Global Organic Textile Standard</dd>
           </div>
         </dl>
       ),

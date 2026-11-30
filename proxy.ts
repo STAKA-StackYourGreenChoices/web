@@ -7,6 +7,7 @@ import {
   sessionCookies,
 } from "@/lib/session-core";
 import type { AuthTokens } from "@/lib/types";
+import { forwardedClientIp } from "@/lib/client-ip";
 
 const API_URL = (process.env.API_URL ?? "http://localhost:7070").replace(/\/+$/, "");
 /** Refresh this many seconds before the access token actually expires. */
@@ -32,7 +33,7 @@ export async function proxy(request: NextRequest) {
 
   const now = Math.floor(Date.now() / 1000);
   if (refresh && (!claims || claims.exp - now < REFRESH_LEEWAY)) {
-    refreshed = await refreshTokens(refresh);
+    refreshed = await refreshTokens(refresh, forwardedClientIp(request.headers));
     if (refreshed) {
       access = refreshed.accessToken;
       claims = decodeClaims(access);
@@ -54,6 +55,7 @@ export async function proxy(request: NextRequest) {
     pathname === "/verify-email" ||
     // The home page is for everyone; it adapts when someone is signed in.
     pathname === "/" ||
+    pathname === "/privacy" || pathname === "/terms" || pathname === "/api/health" ||
     // Shared tags (and their preview images) are open to anyone with the link.
     pathname.startsWith("/t/");
 
@@ -91,10 +93,10 @@ export async function proxy(request: NextRequest) {
  */
 const inflight = new Map<string, Promise<AuthTokens | null>>();
 
-function refreshTokens(refreshToken: string): Promise<AuthTokens | null> {
+function refreshTokens(refreshToken: string, ip?: string): Promise<AuthTokens | null> {
   const existing = inflight.get(refreshToken);
   if (existing) return existing;
-  const pending = callRefresh(refreshToken);
+  const pending = callRefresh(refreshToken, ip);
   inflight.set(refreshToken, pending);
   void pending.finally(() =>
     setTimeout(() => inflight.delete(refreshToken), 10_000),
@@ -102,11 +104,11 @@ function refreshTokens(refreshToken: string): Promise<AuthTokens | null> {
   return pending;
 }
 
-async function callRefresh(refreshToken: string): Promise<AuthTokens | null> {
+async function callRefresh(refreshToken: string, ip?: string): Promise<AuthTokens | null> {
   try {
     const response = await fetch(`${API_URL}/auth/refresh`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...(ip ? { "x-forwarded-for": ip } : {}) },
       body: JSON.stringify({ refreshToken }),
       cache: "no-store",
     });
