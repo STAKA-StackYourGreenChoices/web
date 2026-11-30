@@ -7,6 +7,7 @@ import { BackLink } from "@/components/back-link";
 import { HangTag } from "@/components/hang-tag";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
+import { CATEGORY_LABELS, variantLabel } from "@/lib/catalog";
 import { formatDate } from "@/lib/format";
 import type { DigitalCard } from "@/lib/types";
 import { OwnershipPanel } from "./ownership-panel";
@@ -29,6 +30,7 @@ export default async function TagPage({ params, searchParams }: PageProps<"/tags
     process.env.WEB_APP_URL?.replace(/\/+$/, "") ??
     `${requestHeaders.get("x-forwarded-proto") ?? "http"}://${requestHeaders.get("host")}`;
   const justAdded = added === "1";
+  const yourVariant = variantLabel(card.variant);
 
   return (
     <>
@@ -58,6 +60,11 @@ export default async function TagPage({ params, searchParams }: PageProps<"/tags
           <div>
             <p className="font-medium text-ink-muted">{product.brand.name}</p>
             <h1 className="mt-1 text-3xl font-semibold">{product.name}</h1>
+            {(yourVariant || product.category) && (
+              <p className="mt-2 font-medium">
+                {[yourVariant, product.category && CATEGORY_LABELS[product.category]].filter(Boolean).join(" · ")}
+              </p>
+            )}
             <p className="mt-2 text-ink-muted">Added to your wardrobe on {formatDate(card.createdAt)}.</p>
           </div>
 
