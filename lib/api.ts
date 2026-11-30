@@ -14,6 +14,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly messages: string[],
     readonly retryAfter?: number,
+    /** The parsed error body, for extra fields such as a 409's `field`. */
+    readonly body?: unknown,
   ) {
     super(messages[0] ?? `Request failed (${status})`);
   }
@@ -57,7 +59,12 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 
   if (!response.ok) {
     const retry = Number(response.headers.get("retry-after"));
-    throw new ApiError(response.status, extractMessages(body, response.status), retry > 0 ? retry : undefined);
+    throw new ApiError(
+      response.status,
+      extractMessages(body, response.status),
+      retry > 0 ? retry : undefined,
+      body,
+    );
   }
   return body as T;
 }
