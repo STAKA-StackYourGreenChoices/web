@@ -7,7 +7,7 @@ export function AppHeader({
   user,
   nav,
 }: {
-  user: { name: string; email: string };
+  user: { name: string; email: string | null };
   nav: NavItem[];
 }) {
   return (

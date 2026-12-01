@@ -23,7 +23,7 @@ export default async function WardrobePage({ searchParams }: PageProps<"/wardrob
 
   return (
     <>
-      {!me.emailVerified && <VerifyEmailBanner email={me.email} justJoined={welcome === "1"} />}
+      {me.email && !me.emailVerified && <VerifyEmailBanner email={me.email} justJoined={welcome === "1"} />}
 
       <PageHeader
         title={welcome === "1" ? `Welcome, ${firstName}` : "My wardrobe"}

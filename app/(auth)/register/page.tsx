@@ -13,6 +13,7 @@ export default function RegisterPage() {
         Start a digital tag for every piece you own.
       </p>
       <RegisterForm />
+      <Link href="/login" className="mt-4 inline-flex min-h-11 items-center underline">Use your phone number instead</Link>
       <p className="mt-5 text-sm text-ink-muted">Read how STAKA handles your information and the terms for using the service.</p>
       <LegalLinks />
       <p className="mt-8 text-sm text-ink-muted">
