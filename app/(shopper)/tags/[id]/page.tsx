@@ -12,6 +12,7 @@ import { formatDate } from "@/lib/format";
 import type { DigitalCard } from "@/lib/types";
 import { OwnershipPanel } from "./ownership-panel";
 import { SharePanel } from "./share-panel";
+import { WardrobeSwitch } from "./wardrobe-switch";
 
 export const metadata: Metadata = { title: "Your tag" };
 
@@ -71,6 +72,9 @@ export default async function TagPage({ params, searchParams }: PageProps<"/tags
           {product.description && <p className="text-lg">{product.description}</p>}
 
           <OwnershipPanel cardId={card.id} ownership={card.ownership} />
+          {card.ownership.status === "VERIFIED" && (
+            <WardrobeSwitch cardId={card.id} shown={card.showInWardrobe} />
+          )}
           <SharePanel
             cardId={card.id}
             productName={product.name}

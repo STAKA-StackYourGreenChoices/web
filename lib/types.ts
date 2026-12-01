@@ -129,6 +129,8 @@ export interface DigitalCard {
   /** The size/colour that was scanned. */
   variant?: ProductVariant;
   ownership: Ownership;
+  /** Whether a verified piece shows in the public wardrobe. */
+  showInWardrobe: boolean;
   /** Present while the tag is publicly shared. */
   share?: ShareLink;
 }
@@ -146,6 +148,38 @@ export interface PublicTag {
   verifiedAt: string;
   verifiedBy?: ClaimMethod;
   sharedAt: string;
+  /** The size/colour the owner has. */
+  variant?: ProductVariant;
+  /** The brand's website, for a "Shop" link. */
+  brandUrl?: string;
+}
+
+export interface WardrobeShareStatus {
+  /** Present while the wardrobe is shared. */
+  share?: ShareLink;
+  /** False until at least one piece is verified. */
+  canShare: boolean;
+  verifiedPieces: number;
+  visiblePieces: number;
+}
+
+export interface PublicWardrobePiece {
+  product: Product;
+  variant?: ProductVariant;
+  verifiedAt: string;
+  verifiedBy?: ClaimMethod;
+  /** The piece's own public tag, when the owner shares it too. */
+  tagSlug?: string;
+  brandUrl?: string;
+}
+
+/** A shared wardrobe as anyone with the link sees it. */
+export interface PublicWardrobe {
+  slug: string;
+  ownerFirstName: string;
+  sharingSince: string;
+  totals: { pieces: number; brands: number; verifiedFigures: number };
+  pieces: PublicWardrobePiece[];
 }
 
 export interface Claim {
