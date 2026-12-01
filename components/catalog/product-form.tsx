@@ -26,21 +26,43 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { CATEGORIES, CATEGORY_LABELS, draftFromVariant, emptyVariant, type VariantDraft } from "@/lib/catalog";
+import { saveProduct, type ProductFormState } from "@/lib/catalog-actions";
+import { productsPagePath, type CatalogTarget } from "@/lib/catalog-target";
 import { formatCarbon } from "@/lib/format";
 import type { BrandSummary, Product } from "@/lib/types";
-import { saveProduct, type ProductFormState } from "../actions";
+import { VariantsEditor } from "./variants-editor";
 
 const initial: ProductFormState = { status: "idle" };
 
-export function ProductForm({ brands, product }: { brands: BrandSummary[]; product?: Product }) {
+/**
+ * Add or edit a product with all its sizes/colours. Used by STAKA admins
+ * (with a brand picker) and by brand teams in their portal (brand fixed).
+ */
+export function ProductForm({
+  target,
+  brands,
+  brandName: fixedBrandName,
+  product,
+}: {
+  target: CatalogTarget;
+  /** Admins pick the brand; brand teams don't. */
+  brands?: BrandSummary[];
+  brandName?: string;
+  product?: Product;
+}) {
   const router = useRouter();
-  const [state, action] = useActionState(saveProduct.bind(null, product?.id ?? null), initial);
+  const [state, action] = useActionState(saveProduct.bind(null, target, product?.id ?? null), initial);
   const info = product?.sustainabilityInfo;
+  const listPath = productsPagePath(target);
+  const [variants, setVariants] = useState<VariantDraft[]>(
+    product?.variants.length ? product.variants.map(draftFromVariant) : [emptyVariant()],
+  );
+  const [category, setCategory] = useState<string>(product?.category ?? "");
 
   // Controlled values drive the live tag preview.
   const [name, setName] = useState(product?.name ?? "");
   const [brandId, setBrandId] = useState(product?.brand.id ?? "");
-  const [gtin, setGtin] = useState(product?.gtin.replace(/^0/, "") ?? "");
   const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? "");
   const [hasFigures, setHasFigures] = useState(Boolean(info) || !product);
   const [carbon, setCarbon] = useState(info ? String(info.carbonScoreGrams) : "");
@@ -57,9 +79,9 @@ export function ProductForm({ brands, product }: { brands: BrandSummary[]; produ
     if (state.status !== "success" || handled.current === state) return;
     handled.current = state;
     toast.success(state.message);
-    if (isNew && state.productId) router.push(`/admin/products/${state.productId}`);
+    if (isNew && state.productId) router.push(`${listPath}/${state.productId}`);
     else router.refresh();
-  }, [state, isNew, router]);
+  }, [state, isNew, router, listPath]);
 
   const errors = state.fieldErrors ?? {};
   const carbonValue = Number(carbon);
@@ -72,7 +94,9 @@ export function ProductForm({ brands, product }: { brands: BrandSummary[]; produ
           certifierName: verified ? certifier || undefined : undefined,
         }
       : undefined;
-  const brandName = brands.find((brand) => brand.id === brandId)?.name ?? "Brand";
+  const brandName = fixedBrandName ?? brands?.find((brand) => brand.id === brandId)?.name ?? "Brand";
+  const gtin = variants[0]?.gtin ?? "";
+  const variantErrors = state.variantErrors ?? {};
   const validImage = /^https?:\/\/\S+$/.test(imageUrl) ? imageUrl : undefined;
 
   return (
@@ -94,6 +118,7 @@ export function ProductForm({ brands, product }: { brands: BrandSummary[]; produ
               hint="As it's printed on the label, e.g. Organic Cotton Tee."
             />
 
+            {brands && (
             <Field data-invalid={errors.brandId ? true : undefined}>
               <FieldLabel htmlFor="field-brandId">Brand</FieldLabel>
               <Select name="brandId" value={brandId} onValueChange={setBrandId} required>
@@ -121,29 +146,33 @@ export function ProductForm({ brands, product }: { brands: BrandSummary[]; produ
               </FieldDescription>
               {errors.brandId && <FieldError>{errors.brandId.join(" ")}</FieldError>}
             </Field>
+            )}
 
             <div className="grid gap-5 sm:grid-cols-2">
+              <Field data-invalid={errors.category ? true : undefined}>
+                <FieldLabel htmlFor="field-category">Category</FieldLabel>
+                <Select name="category" value={category} onValueChange={setCategory}>
+                  <SelectTrigger id="field-category" className="w-full">
+                    <SelectValue placeholder="Choose a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORIES.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {CATEGORY_LABELS[value]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>Helps shoppers filter their wardrobe.</FieldDescription>
+                {errors.category && <FieldError>{errors.category.join(" ")}</FieldError>}
+              </Field>
               <TextField
-                name="gtin"
-                label="Barcode number"
-                inputMode="numeric"
-                autoComplete="off"
-                required
-                maxLength={14}
-                value={gtin}
-                onChange={(event) => setGtin(event.target.value.replace(/\D/g, ""))}
-                errors={errors.gtin}
-                hint="The digits under the barcode (EAN, UPC or GTIN)."
-                className="tabular"
-              />
-              <TextField
-                name="sku"
-                label="SKU"
-                required
+                name="styleCode"
+                label="Style code"
                 maxLength={64}
-                defaultValue={state.values?.sku ?? product?.sku}
-                errors={errors.sku}
-                hint="Your internal product code."
+                defaultValue={state.values?.styleCode ?? product?.styleCode}
+                errors={errors.styleCode}
+                hint="Optional. Your code for the style; CSV rows with the same one become one product."
               />
             </div>
 
@@ -172,6 +201,15 @@ export function ProductForm({ brands, product }: { brands: BrandSummary[]; produ
               hint="Optional. A square photo works best."
             />
           </div>
+        </FieldSet>
+
+        <FieldSet className="border-t pt-8">
+          <FieldLegend className="font-heading text-lg font-semibold">Sizes and colours</FieldLegend>
+          <FieldDescription>
+            Each size or colour has its own barcode and SKU. Add other shops&apos; codes so a shopper who bought it
+            elsewhere can still prove it from their order.
+          </FieldDescription>
+          <VariantsEditor rows={variants} onChange={setVariants} errors={variantErrors} />
         </FieldSet>
 
         <FieldSet className="border-t pt-8">
@@ -245,7 +283,7 @@ export function ProductForm({ brands, product }: { brands: BrandSummary[]; produ
 
         <div className="flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">
           <Button asChild variant="ghost">
-            <Link href="/admin/products">Cancel</Link>
+            <Link href={listPath}>Cancel</Link>
           </Button>
           <SubmitButton pendingLabel="Saving…">{product ? "Save changes" : "Add product"}</SubmitButton>
         </div>

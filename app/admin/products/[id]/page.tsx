@@ -6,7 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { BrandSummary, Product } from "@/lib/types";
 import { DeleteProduct } from "../delete-product";
-import { ProductForm } from "../product-form";
+import { ProductForm } from "@/components/catalog/product-form";
 
 export const metadata: Metadata = { title: "Edit product" };
 
@@ -30,7 +30,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
         description={`Last updated ${formatDate(product.updatedAt)}.`}
         actions={<DeleteProduct productId={product.id} productName={product.name} />}
       />
-      <ProductForm brands={brands} product={product} />
+      <ProductForm target={{ kind: "admin" }} brands={brands} product={product} />
     </>
   );
 }

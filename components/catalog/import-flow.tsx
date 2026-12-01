@@ -6,8 +6,10 @@ import { useId, useState, useTransition } from "react";
 import { FormAlert } from "@/components/forms/form-alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { CATEGORY_LABELS } from "@/lib/catalog";
+import { importProducts } from "@/lib/catalog-actions";
+import { importTemplatePath, productsPagePath, type CatalogTarget } from "@/lib/catalog-target";
 import type { ImportReport } from "@/lib/types";
-import { importProducts } from "../actions";
 
 type Step = "choose" | "review" | "done";
 const STEPS: { key: Step; label: string }[] = [
@@ -18,7 +20,8 @@ const STEPS: { key: Step; label: string }[] = [
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-export function ImportFlow() {
+/** CSV import with a dry run first. Admins (v1) and brand teams both use it. */
+export function ImportFlow({ target }: { target: CatalogTarget }) {
   const [step, setStep] = useState<Step>("choose");
   const [file, setFile] = useState<File | null>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
@@ -30,7 +33,7 @@ export function ImportFlow() {
       setError(undefined);
       const form = new FormData();
       form.append("file", chosen);
-      const result = await importProducts(form, dryRun);
+      const result = await importProducts(target, form, dryRun);
       if (!result.ok) {
         setError(result.message);
         return;
@@ -53,6 +56,7 @@ export function ImportFlow() {
 
       {step === "choose" && (
         <ChooseFile
+          templateHref={importTemplatePath(target)}
           file={file}
           pending={pending}
           onChoose={(chosen) => {
@@ -77,14 +81,15 @@ export function ImportFlow() {
               Imported {plural(report.created + report.updated, "product")}
             </h2>
             <p className="mt-1 text-ink-muted">
-              {plural(report.created, "new product")} added, {plural(report.updated, "product")} updated
+              {plural(report.created, "new product")} added, {plural(report.updated, "product")} updated,{" "}
+              {report.variantsCreated} new {report.variantsCreated === 1 ? "size or colour" : "sizes or colours"}
               {report.brandsCreated.length > 0 && `, ${plural(report.brandsCreated.length, "new brand")} created`}.
               {report.failed > 0 && ` ${plural(report.failed, "row")} with problems ${report.failed === 1 ? "was" : "were"} skipped.`}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild>
-              <Link href="/admin/products">View products</Link>
+              <Link href={productsPagePath(target)}>View products</Link>
             </Button>
             <Button variant="outline" onClick={reset}>
               Import another file
@@ -128,11 +133,13 @@ function Stepper({ current }: { current: Step }) {
 }
 
 function ChooseFile({
+  templateHref,
   file,
   pending,
   onChoose,
   onCheck,
 }: {
+  templateHref: string;
   file: File | null;
   pending: boolean;
   onChoose: (file: File) => void;
@@ -196,9 +203,15 @@ function ChooseFile({
         />
       </label>
 
+      <p className="text-sm text-ink-muted">
+        Columns: <code>gtin, sku, name, brandName</code> (required), then <code>style_code, size, colour, category</code>{" "}
+        for sizes and colours, plus description, imageUrl and the sustainability figures. Category is one of tops,
+        bottoms, dresses, outerwear, knitwear, activewear, innerwear, footwear, bags, accessories or other.
+      </p>
+
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Button asChild variant="link" className="self-start">
-          <a href="/admin/import/template" download>
+          <a href={templateHref} download>
             <Download aria-hidden />
             Download the template
           </a>
@@ -261,7 +274,7 @@ function Review({
         {[
           ["New products", report.created],
           ["Updates", report.updated],
-          ["New brands", report.brandsCreated.length],
+          ["New sizes/colours", report.variantsCreated],
           ["Rows to fix", report.failed],
         ].map(([label, value]) => (
           <div key={label} className="bg-card px-4 py-3">
@@ -284,6 +297,8 @@ function Review({
           {report.brandsCreated.join(", ")}
         </p>
       )}
+
+      {report.products.length > 0 && <GroupedProducts report={report} />}
 
       {report.errors.length > 0 && (
         <div className="flex flex-col gap-3">
@@ -341,5 +356,56 @@ function Review({
         )}
       </div>
     </section>
+  );
+}
+
+/** What each product will look like: rows sharing a style code are one product. */
+function GroupedProducts({ report }: { report: ImportReport }) {
+  const shown = report.products.slice(0, 50);
+  return (
+    <div className="flex flex-col gap-3">
+      <h3 className="font-sans text-base font-semibold tracking-normal">Products in this file</h3>
+      <p className="text-sm text-ink-muted">
+        Rows with the same <code>style_code</code> become one product with a size or colour per row.
+      </p>
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <table className="w-full min-w-[560px] text-left text-sm">
+          <thead className="border-b bg-wash/60 text-ink-muted">
+            <tr>
+              <th scope="col" className="px-4 py-2.5 font-medium">Product</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">Style code</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">Sizes/colours</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">Lines</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">Change</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {shown.map((product) => (
+              <tr key={product.rows.join("-")} className="align-top">
+                <td className="px-4 py-3">
+                  <span className="font-medium">{product.name}</span>
+                  <span className="block text-ink-muted">
+                    {product.brandName}
+                    {product.category && ` · ${CATEGORY_LABELS[product.category]}`}
+                  </span>
+                </td>
+                <td className="px-4 py-3 tabular text-ink-muted">{product.styleCode ?? "None"}</td>
+                <td className="px-4 py-3 tabular">
+                  {product.variants}
+                  {product.newVariants > 0 && product.action === "UPDATE" && (
+                    <span className="text-ink-muted"> ({product.newVariants} new)</span>
+                  )}
+                </td>
+                <td className="px-4 py-3 tabular text-ink-muted">{product.rows.join(", ")}</td>
+                <td className="px-4 py-3">{product.action === "CREATE" ? "New" : "Update"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {report.products.length > shown.length && (
+        <p className="text-sm text-ink-muted">and {plural(report.products.length - shown.length, "more product")}.</p>
+      )}
+    </div>
   );
 }
