@@ -55,7 +55,7 @@ export async function proxy(request: NextRequest) {
     pathname === "/verify-email" ||
     // The home page is for everyone; it adapts when someone is signed in.
     pathname === "/" ||
-    pathname === "/privacy" || pathname === "/terms" || pathname === "/api/health" ||
+    pathname === "/privacy" || pathname === "/terms" || pathname === "/goodbye" || pathname === "/api/health" ||
     // Shared tags (and their preview images) are open to anyone with the link.
     pathname.startsWith("/t/");
 
