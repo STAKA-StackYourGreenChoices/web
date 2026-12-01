@@ -7,10 +7,11 @@ import { TextField } from "@/components/forms/text-field";
 import { idle } from "@/lib/form-state";
 import { register } from "../actions";
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next?: string }) {
   const [state, action] = useActionState(register, idle);
   return (
     <form action={action} noValidate className="mt-8 flex flex-col gap-5">
+      <input type="hidden" name="next" value={next ?? ""} />
       <FormAlert status={state.status} message={state.message} />
       <TextField
         name="name"

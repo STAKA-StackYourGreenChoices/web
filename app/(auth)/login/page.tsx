@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <SignInMethod next={typeof next === "string" ? next : undefined} />
       <p className="mt-8 text-sm text-ink-muted">
         New to STAKA?{" "}
-        <Link href="/register" className="font-medium text-indigo underline decoration-indigo/40 underline-offset-4 hover:decoration-indigo">
+        <Link href={typeof next === "string" ? `/register?${new URLSearchParams({ next })}` : "/register"} className="font-medium text-indigo underline decoration-indigo/40 underline-offset-4 hover:decoration-indigo">
           Create an account
         </Link>
       </p>

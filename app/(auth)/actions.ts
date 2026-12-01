@@ -76,7 +76,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
     }
     return { status: "error", message: messageOf(error), values: keep };
   }
-  redirect("/wardrobe?welcome=1");
+  redirect(values.next ? safeNext(values.next) : "/wardrobe?welcome=1");
 }
 
 export async function requestPasswordReset(_: FormState, formData: FormData): Promise<FormState> {
