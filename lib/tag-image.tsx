@@ -9,7 +9,7 @@ import type { PublicTag } from "./types";
 export const WIDE = { width: 1200, height: 630 };
 export const STORY = { width: 1080, height: 1920 };
 
-const C = {
+export const C = {
   paper: "#FBFAF7",
   forest: "#1F3D2B",
   moss: "#7C8B4F",
@@ -52,7 +52,7 @@ function loadHeadingFont() {
   return headingFont;
 }
 
-async function imageOptions(size: { width: number; height: number }) {
+export async function imageOptions(size: { width: number; height: number }) {
   const font = await loadHeadingFont();
   return {
     ...size,
@@ -61,7 +61,7 @@ async function imageOptions(size: { width: number; height: number }) {
 }
 
 /** A filled check mark drawn as SVG: the default image font has no ✓ glyph. */
-function Check({ size }: { size: number }) {
+export function Check({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" style={{ marginRight: size / 3 }}>
       <circle cx="12" cy="12" r="11" fill={C.moss} />
@@ -71,7 +71,7 @@ function Check({ size }: { size: number }) {
 }
 
 /** Fetches the product image and inlines it, so the PNG never depends on another request. */
-async function inlineImage(raw?: string): Promise<string | null> {
+export async function inlineImage(raw?: string): Promise<string | null> {
   const src = imageSrc(raw);
   if (!src) return null;
   // Catalog illustrations come from this server, fetched over loopback.

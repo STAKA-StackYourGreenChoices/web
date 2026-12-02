@@ -56,8 +56,9 @@ export async function proxy(request: NextRequest) {
     // The home page is for everyone; it adapts when someone is signed in.
     pathname === "/" ||
     pathname === "/privacy" || pathname === "/terms" || pathname === "/goodbye" || pathname === "/api/health" ||
-    // Shared tags (and their preview images) are open to anyone with the link.
-    pathname.startsWith("/t/");
+    // Shared tags and wardrobes (and their images) are open to anyone with the link.
+    pathname.startsWith("/t/") ||
+    pathname.startsWith("/w/");
 
   let response: NextResponse;
   if (!claims && !isPublic) {
