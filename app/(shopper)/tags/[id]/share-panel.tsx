@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, ExternalLink, Link2, Loader2, Lock, Share2 } from "lucide-react";
+import { Check, Copy, ExternalLink, Link2, Loader2, Lock, Share2 } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FormAlert } from "@/components/forms/form-alert";
@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ShareExtras } from "@/components/share/share-extras";
+import { shareNetworks, withChannel } from "@/lib/share";
 import type { ShareLink } from "@/lib/types";
 import { shareTag, stopSharing } from "../../actions";
 import { LegalLinks } from "@/components/legal-links";
@@ -60,13 +62,7 @@ export function SharePanel({ cardId, productName, verified, share, origin }: Pro
 
   const url = slug ? `${origin}/t/${slug}` : "";
   const text = `I own this ${productName}, verified on STAKA.`;
-  const encoded = { url: encodeURIComponent(url), text: encodeURIComponent(text) };
-  const networks = [
-    { name: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}` },
-    { name: "X", href: `https://x.com/intent/post?text=${encoded.text}&url=${encoded.url}` },
-    { name: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encoded.url}` },
-    { name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encoded.url}` },
-  ];
+  const networks = url ? shareNetworks(url, text) : [];
 
   const create = () =>
     startTransition(async () => {
@@ -93,7 +89,7 @@ export function SharePanel({ cardId, productName, verified, share, origin }: Pro
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(withChannel(url, "copy"));
       setCopied(true);
       toast.success("Link copied");
       setTimeout(() => setCopied(false), 2000);
@@ -104,7 +100,7 @@ export function SharePanel({ cardId, productName, verified, share, origin }: Pro
 
   const nativeShare = async () => {
     try {
-      await navigator.share({ title: `${productName} on STAKA`, text, url });
+      await navigator.share({ title: `${productName} on STAKA`, text, url: withChannel(url, "native") });
     } catch {
       // Closing the share sheet throws; nothing to do.
     }
@@ -157,16 +153,10 @@ export function SharePanel({ cardId, productName, verified, share, origin }: Pro
             ))}
           </div>
 
+          <ShareExtras kind="t" slug={slug} origin={origin} title={productName} />
+
           <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-x-4 gap-y-1">
-              <a
-                href={`/t/${slug}/story`}
-                download
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-indigo underline decoration-indigo/40 underline-offset-4 hover:decoration-indigo sm:min-h-9"
-              >
-                <Download className="size-4" aria-hidden />
-                Image for Instagram stories
-              </a>
               <a
                 href={`/t/${slug}`}
                 target="_blank"
