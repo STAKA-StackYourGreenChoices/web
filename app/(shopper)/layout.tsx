@@ -9,7 +9,7 @@ export default async function ShopperLayout({ children }: LayoutProps<"/">) {
   const me = await api<User>("/auth/me");
   return (
     <>
-      <AppHeader user={me} nav={navFor(session.role)} />
+      <AppHeader user={me} nav={navFor(session.role, me.brands)} />
       <main id="main" className="mx-auto w-full max-w-[1120px] flex-1 px-5 py-8 sm:px-6 sm:py-12">
         {children}
       </main>
