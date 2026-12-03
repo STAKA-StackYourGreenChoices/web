@@ -42,6 +42,7 @@ export async function saveBrand(id: string, _: FormState, form: FormData): Promi
   revalidatePath(`/brand/${id}`, "layout"); return { status: "success", message: "Brand settings saved.", values: parsed.data };
 }
 export async function acceptInvite(token: string, _: FormState): Promise<FormState> {
+  void _;
   await requireSession();
   if (!/^[a-f0-9]{64}$/.test(token)) return { status: "error", message: "This invitation link is invalid." };
   try { await api("/brand-invites/accept", { method: "POST", json: { token } }); }
@@ -60,6 +61,7 @@ export async function inviteMember(id: string, _: FormState, form: FormData): Pr
   } catch (error) { return actionError(error); }
 }
 export async function removeMember(id: string, memberId: string, _: FormState): Promise<FormState> {
+  void _;
   await activeBrand(id, true);
   if (!z.uuid().safeParse(memberId).success) return { status: "error", message: "Invalid member." };
   try { await api(`/brand/${id}/members/${memberId}`, { method: "DELETE" }); }
