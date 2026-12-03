@@ -36,6 +36,8 @@ export interface SustainabilityInfo {
   verified: boolean;
   verifiedAt?: string;
   certifierName?: string;
+  /** The brand uploaded the certifier's certificate. */
+  hasCertificate?: boolean;
 }
 
 export type ProductCategory =
@@ -80,6 +82,8 @@ export interface Product {
   category?: ProductCategory;
   styleCode?: string;
   brand: Brand;
+  /** Hidden by a STAKA admin: scans and search don't find it. */
+  hidden?: boolean;
   /** Every size/colour, primary first. */
   variants: ProductVariant[];
   sustainabilityInfo?: SustainabilityInfo;
@@ -111,6 +115,19 @@ export type OwnershipStatus = "UNVERIFIED" | "PENDING" | "REJECTED" | "BLOCKED" 
 export type ClaimMethod = "ORDER_MATCH" | "RECEIPT";
 export type ClaimStatus = "PENDING" | "APPROVED" | "REJECTED";
 
+/** Who made the latest decision: SYSTEM (order match), BRAND, or ADMIN (STAKA). */
+export type ClaimDecider = "SYSTEM" | "BRAND" | "ADMIN";
+export type DisputeStatus = "OPEN" | "UPHELD" | "OVERTURNED";
+
+export interface ClaimDispute {
+  id: string;
+  status: DisputeStatus;
+  message: string;
+  createdAt: string;
+  resolutionNote?: string;
+  resolvedAt?: string;
+}
+
 export interface Ownership {
   status: OwnershipStatus;
   method?: ClaimMethod;
@@ -119,6 +136,12 @@ export interface Ownership {
   lastRejectionReason?: string;
   receiptAttemptsUsed: number;
   receiptAttemptsLeft: number;
+  /** The brand that checks receipts for this piece. */
+  brandName?: string;
+  decidedBy?: ClaimDecider;
+  dispute?: ClaimDispute;
+  /** The brand rejected the latest receipt and STAKA hasn't been asked yet. */
+  canDispute: boolean;
 }
 
 export interface DigitalCard {
@@ -194,8 +217,21 @@ export interface Claim {
   hasReceipt: boolean;
   receiptMimeType?: string;
   receiptAttempt?: number;
-  user: { id: string; name: string; email: string };
-  product: { id: string; name: string; gtin: string; sku: string; brandName: string; imageUrl?: string };
+  /** Brands never get the email. */
+  user: { id: string; name: string; email?: string };
+  product: {
+    id: string;
+    name: string;
+    gtin: string;
+    sku: string;
+    brandName: string;
+    imageUrl?: string;
+    size?: string;
+    colour?: string;
+  };
+  brandId?: string;
+  decidedBy?: ClaimDecider;
+  dispute?: ClaimDispute;
 }
 
 export interface ClaimPage {
@@ -239,4 +275,23 @@ export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
   user: User;
+}
+
+export interface Dispute extends ClaimDispute {
+  resolvedByName?: string;
+  /** The rejected claim, with the brand's reason. */
+  claim: Claim;
+}
+
+export interface DisputePage {
+  items: Dispute[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+/** A short-lived link to a private file. */
+export interface SignedLink {
+  url: string;
+  expiresAt: string;
 }
