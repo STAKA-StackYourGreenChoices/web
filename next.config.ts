@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
     serverActions: {
       // Receipts are capped at 5 MB and CSVs at 2 MB by the API; leave room
       // for multipart overhead.
-      bodySizeLimit: "5.5mb",
+      bodySizeLimit: "11mb",
     },
   },
 };

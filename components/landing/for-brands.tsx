@@ -1,4 +1,5 @@
 import { FileSpreadsheet, ScanBarcode, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 
 /** A short, factual section for brands: what STAKA needs from them and what it does with it. */
 export function ForBrands() {
@@ -24,6 +25,7 @@ export function ForBrands() {
       <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_2fr] lg:gap-20">
         <div>
           <h2 id="brands-title" className="text-3xl font-semibold sm:text-4xl">For brands</h2>
+          <Link href="/brands/join" className="mt-3 inline-flex min-h-11 items-center text-indigo underline">Join STAKA as a brand</Link>
           <p className="mt-3 max-w-[36ch] text-lg text-ink-muted">
             Put your product facts where your customers look after they buy: on the label they already have.
           </p>

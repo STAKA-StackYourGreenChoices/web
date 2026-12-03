@@ -41,6 +41,7 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
         </div>
         <p>&copy; {new Date().getFullYear()} STAKA</p>
         <LegalLinks />
+        <Link href="/brands/join" className="inline-flex min-h-11 items-center underline">For brands</Link>
       </div>
     </footer>
   );
