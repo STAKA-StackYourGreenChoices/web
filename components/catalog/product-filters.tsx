@@ -19,10 +19,12 @@ const ALL = "all";
 /** Search box plus brand filter, kept in the URL so results can be shared and bookmarked. */
 export function ProductFilters({
   brands,
+  showBrand = true,
   q,
   brand,
 }: {
   brands: BrandSummary[];
+  showBrand?: boolean;
   q: string;
   brand: string;
 }) {
@@ -67,6 +69,7 @@ export function ProductFilters({
         />
       </div>
       <div className="flex gap-3">
+        {showBrand && (
         <Select value={brand || ALL} onValueChange={(value) => go({ brand: value === ALL ? "" : value })}>
           <SelectTrigger className="w-full sm:w-56" aria-label="Filter by brand">
             <SelectValue placeholder="All brands" />
@@ -80,6 +83,7 @@ export function ProductFilters({
             ))}
           </SelectContent>
         </Select>
+        )}
         {(q || brand) && (
           <Button type="button" variant="ghost" onClick={() => router.push(pathname)} className="shrink-0">
             <X aria-hidden />
