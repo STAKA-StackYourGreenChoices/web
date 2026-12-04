@@ -22,6 +22,7 @@ import { shareNetworks, withChannel } from "@/lib/share";
 import type { ShareLink } from "@/lib/types";
 import { shareTag, stopSharing } from "../../actions";
 import { LegalLinks } from "@/components/legal-links";
+import { trackShare } from "@/lib/track-event";
 
 interface Props {
   cardId: string;
@@ -130,7 +131,7 @@ export function SharePanel({ cardId, productName, verified, share, origin }: Pro
           <div className="flex flex-col gap-2 sm:flex-row">
             <label htmlFor="share-url" className="sr-only">Share link</label>
             <Input id="share-url" readOnly value={url} onFocus={(event) => event.currentTarget.select()} className="tabular text-sm" />
-            <Button variant="outline" onClick={copy} className="shrink-0">
+            <Button variant="outline" onClick={() => { trackShare(cardId, "direct"); copy(); }} className="shrink-0">
               {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
               {copied ? "Copied" : "Copy link"}
             </Button>
@@ -138,14 +139,14 @@ export function SharePanel({ cardId, productName, verified, share, origin }: Pro
 
           <div className="flex flex-wrap gap-2">
             {canNativeShare && (
-              <Button onClick={nativeShare}>
+              <Button onClick={() => { trackShare(cardId, "other"); nativeShare(); }}>
                 <Share2 aria-hidden />
                 Share…
               </Button>
             )}
             {networks.map((network) => (
               <Button key={network.name} asChild variant="outline" size="sm">
-                <a href={network.href} target="_blank" rel="noopener noreferrer">
+                <a href={network.href} onClick={() => trackShare(cardId, network.name.toLowerCase())} target="_blank" rel="noopener noreferrer">
                   {network.name}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>

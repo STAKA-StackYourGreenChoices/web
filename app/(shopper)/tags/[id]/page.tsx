@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TagStats } from "@/components/tag-stats";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -75,6 +76,7 @@ export default async function TagPage({ params, searchParams }: PageProps<"/tags
           {card.ownership.status === "VERIFIED" && (
             <WardrobeSwitch cardId={card.id} shown={card.showInWardrobe} />
           )}
+          <TagStats cardId={card.id} />
           <SharePanel
             cardId={card.id}
             productName={product.name}

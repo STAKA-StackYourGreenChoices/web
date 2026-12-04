@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import type { DigitalCard, User, WardrobeShareStatus } from "@/lib/types";
 import { VerifyEmailBanner } from "./verify-email-banner";
 import { WardrobeSharePanel } from "./wardrobe-share-panel";
+import { ImpactSummary } from "@/components/impact-summary";
 
 export const metadata: Metadata = { title: "My wardrobe" };
 
@@ -30,6 +31,7 @@ export default async function WardrobePage({ searchParams }: PageProps<"/wardrob
 
   return (
     <>
+      <ImpactSummary />
       {me.email && !me.emailVerified && <VerifyEmailBanner email={me.email} justJoined={welcome === "1"} />}
 
       <PageHeader

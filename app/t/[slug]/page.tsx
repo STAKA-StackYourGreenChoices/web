@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ViewBeacon } from "@/components/view-beacon";
 import Link from "next/link";
 import { BadgeCheck, Info } from "lucide-react";
 import { HangTag } from "@/components/hang-tag";
@@ -40,6 +41,7 @@ export default async function SharedTagPage({ params }: PageProps<"/t/[slug]">) 
 
   return (
     <div className="flex min-h-dvh flex-col">
+      {tag && <ViewBeacon slug={slug} />}
       <header className="bg-forest text-paper [&_:focus-visible]:outline-paper">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-5 sm:px-6">
           <Wordmark className="text-paper" />
