@@ -9,6 +9,7 @@ export function navFor(role: Role, brands: BrandMembership[] = []): NavItem[] {
   const items: NavItem[] = [
     { href: "/wardrobe", label: "Wardrobe" },
     { href: "/scan", label: "Scan" },
+    { href: "/rewards", label: "Rewards" },
   ];
   const active = brands.find(brand => brand.status === "ACTIVE");
   if (active) items.push({ href: `/brand/${active.id}`, label: "Brand" });

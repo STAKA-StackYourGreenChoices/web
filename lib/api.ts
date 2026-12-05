@@ -27,12 +27,14 @@ interface RequestOptions {
   form?: FormData;
   /** Defaults to the signed-in user's token; pass null for public routes. */
   token?: string | null;
+  /** Extra request headers, e.g. Idempotency-Key. */
+  headers?: Record<string, string>;
 }
 
 /** Server-side call to the API. Throws ApiError for any non-2xx response. */
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const token = options.token === undefined ? await getAccessToken() : options.token;
-  const headers: Record<string, string> = { accept: "application/json" };
+  const headers: Record<string, string> = { accept: "application/json", ...options.headers };
   const ip = forwardedClientIp(await requestHeaders());
   if (ip) headers["x-forwarded-for"] = ip;
   if (token) headers.authorization = `Bearer ${token}`;
