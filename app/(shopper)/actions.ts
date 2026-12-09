@@ -112,3 +112,54 @@ export async function stopSharing(cardId: string): Promise<FormState> {
   revalidatePath(`/tags/${cardId}`);
   return { status: "success", message: "Sharing turned off. The old link no longer works." };
 }
+
+/** Creates (or returns) the public link to the whole wardrobe. */
+export async function shareWardrobe(): Promise<FormState & { slug?: string }> {
+  await requireSession();
+  try {
+    const link = await api<{ slug: string }>("/me/wardrobe-share", { method: "POST" });
+    revalidatePath("/wardrobe");
+    return { status: "success", slug: link.slug };
+  } catch (error) {
+    return {
+      status: "error",
+      message:
+        error instanceof ApiError && error.status === 403
+          ? "Verify at least one piece before sharing your wardrobe."
+          : error instanceof ApiError
+            ? error.message
+            : "The link couldn't be created. Try again.",
+    };
+  }
+}
+
+/** Turns the wardrobe link off; sharing again later gives a new link. */
+export async function stopWardrobeSharing(): Promise<FormState> {
+  await requireSession();
+  try {
+    await api("/me/wardrobe-share", { method: "DELETE" });
+  } catch (error) {
+    return {
+      status: "error",
+      message: error instanceof ApiError ? error.message : "Sharing couldn't be turned off. Try again.",
+    };
+  }
+  revalidatePath("/wardrobe");
+  return { status: "success" };
+}
+
+/** Shows or hides one verified piece in the public wardrobe. */
+export async function setShowInWardrobe(cardId: string, show: boolean): Promise<FormState> {
+  await requireSession();
+  try {
+    await api(`/digital-cards/${cardId}`, { method: "PATCH", json: { showInWardrobe: show } });
+  } catch (error) {
+    return {
+      status: "error",
+      message: error instanceof ApiError ? error.message : "That couldn't be saved. Try again.",
+    };
+  }
+  revalidatePath(`/tags/${cardId}`);
+  revalidatePath("/wardrobe");
+  return { status: "success" };
+}

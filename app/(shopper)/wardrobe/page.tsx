@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { ScanBarcode } from "lucide-react";
 import { HangTag } from "@/components/hang-tag";
@@ -6,17 +7,23 @@ import { OwnershipChip } from "@/components/ownership-chip";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import type { DigitalCard, User } from "@/lib/types";
+import type { DigitalCard, User, WardrobeShareStatus } from "@/lib/types";
 import { VerifyEmailBanner } from "./verify-email-banner";
+import { WardrobeSharePanel } from "./wardrobe-share-panel";
 
 export const metadata: Metadata = { title: "My wardrobe" };
 
 export default async function WardrobePage({ searchParams }: PageProps<"/wardrobe">) {
-  const [{ welcome }, me, cards] = await Promise.all([
+  const [{ welcome }, me, cards, shareStatus, requestHeaders] = await Promise.all([
     searchParams,
     api<User>("/auth/me"),
     api<DigitalCard[]>("/digital-cards/mine"),
+    api<WardrobeShareStatus>("/me/wardrobe-share"),
+    headers(),
   ]);
+  const origin =
+    process.env.WEB_APP_URL?.replace(/\/+$/, "") ??
+    `${requestHeaders.get("x-forwarded-proto") ?? "http"}://${requestHeaders.get("host")}`;
   const firstName = me.name.split(" ")[0];
   const verified = cards.filter((card) => card.ownership.status === "VERIFIED");
   const waiting = cards.filter((card) => card.ownership.status !== "VERIFIED");
@@ -77,6 +84,7 @@ export default async function WardrobePage({ searchParams }: PageProps<"/wardrob
               cards={waiting}
             />
           )}
+          <WardrobeSharePanel status={shareStatus} origin={origin} />
         </>
       )}
     </>
