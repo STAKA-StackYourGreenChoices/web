@@ -17,6 +17,8 @@ export interface User {
 export type BrandStatus = "PENDING" | "ACTIVE" | "REJECTED" | "SUSPENDED";
 export interface BrandMembership { id: string; name: string; status: BrandStatus; role: "OWNER" | "MEMBER"; logoUrl?: string | null; websiteUrl?: string | null; }
 export interface BrandApplication { id: string; name: string; status: BrandStatus; reviewReason: string | null; createdAt: string; updatedAt?: string; }
+export interface BrandProfile extends BrandApplication { description: string | null; contactName: string | null; contactEmail: string | null; contactPhone: string | null; websiteUrl: string | null; }
+export interface BrandMember { id: string; userId: string; role: "OWNER" | "MEMBER"; createdAt: string; user: { name: string }; }
 
 export interface Brand {
   id: string;
