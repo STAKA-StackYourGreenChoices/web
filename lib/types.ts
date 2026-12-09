@@ -333,3 +333,6 @@ export interface EventCount { type?: string; channel?: string; _count: { _all: n
 export interface TopProduct { productId: string; name: string; events: number; }
 export interface NotificationItem { id: string; kind: string; title: string; body: string; readAt: string | null; createdAt: string; }
 export interface NotificationSettings { email: boolean; push: boolean; brandClaims: boolean; }
+export interface PointsEntry { id: string; amount: number; remaining: number; ruleKey: string | null; reason: string | null; expiresAt: string | null; reversedAt: string | null; createdAt: string; }
+export interface PointsHistory { balance: number; entries: PointsEntry[]; }
+export interface RewardRule { key: string; points: number; dailyCap: number; enabled: boolean; }
