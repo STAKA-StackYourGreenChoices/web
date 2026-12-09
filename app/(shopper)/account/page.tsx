@@ -4,6 +4,8 @@ import type { User } from "@/lib/types";
 import { ActionForm } from "@/components/forms/action-form";
 import { addEmail, changePassword, setFirstPassword, updateProfile } from "./actions";
 import { PhoneSettings } from "./phone-settings";
+import { ExportButton } from "./export-button";
+import { DeleteForm } from "./delete-form";
 import { VerifyEmailBanner } from "../wardrobe/verify-email-banner";
 export const metadata = { title: "Account" };
 export default async function AccountPage() {
@@ -21,6 +23,6 @@ export default async function AccountPage() {
         : me.emailVerified ? <ActionForm action={setFirstPassword} label="Set a password" fields={[{ name: "newPassword", label: "New password", type: "password", autoComplete: "new-password" }]} /> : <p>Add and verify an email before setting a password.</p>}
     </section>
     <section><h2 className="text-xl font-semibold">Notifications</h2><p className="mt-2 text-ink-muted">Notification preferences are coming soon.</p></section>
-    <section><h2 className="text-xl font-semibold">Your data</h2><p className="mt-2 text-ink-muted">Account download and deletion controls are coming soon.</p><Link className="inline-flex min-h-11 items-center underline" href="/privacy">Read our privacy notice</Link></section>
+    <section className="space-y-5"><h2 className="text-xl font-semibold">Your data</h2><p>Download a private JSON copy of your account records, or permanently delete your account.</p><ExportButton /><DeleteForm hasPassword={Boolean(me.hasPassword)} hasPhone={Boolean(me.phone && me.phoneVerified)} /><Link className="inline-flex min-h-11 items-center underline" href="/privacy">Read our privacy notice</Link></section>
   </div>;
 }
