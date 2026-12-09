@@ -3,6 +3,7 @@
 export type Role = "USER" | "ADMIN";
 
 export interface User {
+  brands?: BrandMembership[];
   id: string;
   email: string | null;
   phone: string | null;
@@ -12,6 +13,10 @@ export interface User {
   role: Role;
   emailVerified: boolean;
 }
+
+export type BrandStatus = "PENDING" | "ACTIVE" | "REJECTED" | "SUSPENDED";
+export interface BrandMembership { id: string; name: string; status: BrandStatus; role: "OWNER" | "MEMBER"; logoUrl?: string | null; websiteUrl?: string | null; }
+export interface BrandApplication { id: string; name: string; status: BrandStatus; reviewReason: string | null; createdAt: string; updatedAt?: string; }
 
 export interface Brand {
   id: string;
