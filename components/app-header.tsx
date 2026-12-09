@@ -6,9 +6,11 @@ import { Wordmark } from "@/components/wordmark";
 export function AppHeader({
   user,
   nav,
+  notifications,
 }: {
   user: { name: string; email: string | null };
   nav: NavItem[];
+  notifications?: React.ReactNode;
 }) {
   return (
     // Focus rings switch to paper here: indigo would vanish against forest.
@@ -25,7 +27,8 @@ export function AppHeader({
           <Wordmark href="/wardrobe" className="px-1 text-paper" />
         </div>
         <NavLinks items={nav} mode="inline" />
-        <div className="ml-auto">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {notifications}
           <AccountMenu name={user.name} email={user.email} />
         </div>
       </div>
