@@ -11,18 +11,24 @@ import { idle, type FormState } from "@/lib/form-state";
 import type { Ownership } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { uploadReceipt, verifyByOrder } from "../../actions";
+import { DisputeBox } from "./dispute-box";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export function OwnershipPanel({ cardId, ownership }: { cardId: string; ownership: Ownership }) {
   const { status } = ownership;
+  const brand = ownership.brandName ?? "The brand";
 
   if (status === "VERIFIED") {
     return (
       <Panel tone="success" icon={BadgeCheck} title="You're the verified owner">
         {ownership.method === "ORDER_MATCH"
           ? "We matched this piece to a paid order on your account"
-          : "An admin approved your receipt"}
+          : ownership.decidedBy === "ADMIN"
+            ? ownership.dispute?.status === "OVERTURNED"
+              ? "STAKA looked again and accepted your receipt"
+              : "STAKA accepted your receipt"
+            : `${brand} approved your receipt`}
         {ownership.verifiedAt ? ` on ${formatDate(ownership.verifiedAt)}.` : "."} It counts toward
         your wardrobe.
       </Panel>
@@ -31,9 +37,9 @@ export function OwnershipPanel({ cardId, ownership }: { cardId: string; ownershi
 
   if (status === "PENDING") {
     return (
-      <Panel tone="info" icon={Clock} title="Receipt under review">
-        Sent {formatDate(ownership.pendingSince)}. An admin will check it, and the result shows up
-        here. {uploadsLeft(ownership.receiptAttemptsLeft)}
+      <Panel tone="info" icon={Clock} title={`Waiting for ${brand} to check it`}>
+        Sent {formatDate(ownership.pendingSince)}. {brand} checks receipts for its own pieces, and the result
+        shows up here. {uploadsLeft(ownership.receiptAttemptsLeft)}
       </Panel>
     );
   }
@@ -44,6 +50,7 @@ export function OwnershipPanel({ cardId, ownership }: { cardId: string; ownershi
         All 5 receipt uploads for it were used.
         {ownership.lastRejectionReason && ` The last one was turned down: ${ownership.lastRejectionReason}.`}{" "}
         You can still keep its tag.
+        <DisputeBox cardId={cardId} ownership={ownership} />
       </Panel>
     );
   }
@@ -52,6 +59,7 @@ export function OwnershipPanel({ cardId, ownership }: { cardId: string; ownershi
 }
 
 function ProveOwnership({ cardId, ownership }: { cardId: string; ownership: Ownership }) {
+  const brand = ownership.brandName ?? "The brand";
   const [orderResult, setOrderResult] = useState<FormState>(idle);
   const [checking, startChecking] = useTransition();
   const [state, action] = useActionState(uploadReceipt.bind(null, cardId), idle);
@@ -74,10 +82,13 @@ function ProveOwnership({ cardId, ownership }: { cardId: string; ownership: Owne
       </div>
 
       {ownership.status === "REJECTED" && (
-        <FormAlert
-          status="error"
-          message={`Your last receipt was turned down: ${ownership.lastRejectionReason ?? "no reason given"}. ${uploadsLeft(ownership.receiptAttemptsLeft)}`}
-        />
+        <>
+          <FormAlert
+            status="error"
+            message={`${ownership.decidedBy === "ADMIN" ? "STAKA" : brand} couldn't accept your last receipt: ${ownership.lastRejectionReason ?? "no reason given"}. ${uploadsLeft(ownership.receiptAttemptsLeft)}`}
+          />
+          <DisputeBox cardId={cardId} ownership={ownership} />
+        </>
       )}
 
       {/* Option 1: order match */}
@@ -107,7 +118,7 @@ function ProveOwnership({ cardId, ownership }: { cardId: string; ownership: Owne
         <div>
           <h3 className="font-sans text-sm font-semibold tracking-normal">Upload a receipt</h3>
           <p className="mt-0.5 text-sm text-ink-muted">
-            A clear photo or PDF showing the shop, the date and this piece. An admin checks it.{" "}
+            A clear photo or PDF showing the shop, the date and this piece. {brand} checks it.{" "}
             {uploadsLeft(ownership.receiptAttemptsLeft)}
           </p>
         </div>
@@ -189,7 +200,7 @@ function Panel({
       />
       <div>
         <h2 className="font-sans text-base font-semibold tracking-normal">{title}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{children}</p>
+        <div className="mt-1 text-sm text-ink-muted">{children}</div>
       </div>
     </section>
   );

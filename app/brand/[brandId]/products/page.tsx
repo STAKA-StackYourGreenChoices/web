@@ -1,5 +1,39 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { FileUp, Plus } from "lucide-react";
+import { ProductsList } from "@/components/catalog/products-list";
+import { Button } from "@/components/ui/button";
 import { activeBrand } from "@/lib/brand-access";
-export default async function Page({ params }: { params: Promise<{ brandId: string }> }) {
-  await activeBrand((await params).brandId);
-  return <section className="space-y-3"><h2 className="text-2xl font-semibold">Products</h2><p className="text-ink-muted">This area is being prepared. Your brand data will appear here when products is available.</p></section>;
+
+export const metadata: Metadata = { title: "Products" };
+
+export default async function BrandProductsPage({ params, searchParams }: PageProps<"/brand/[brandId]/products">) {
+  const { brandId } = await params;
+  const { membership: brand } = await activeBrand(brandId);
+  const actions = (
+    <>
+      <Button asChild variant="outline">
+        <Link href={`/brand/${brandId}/import`}>
+          <FileUp aria-hidden />
+          Import CSV
+        </Link>
+      </Button>
+      <Button asChild>
+        <Link href={`/brand/${brandId}/products/new`}>
+          <Plus aria-hidden />
+          Add product
+        </Link>
+      </Button>
+    </>
+  );
+  return (
+    <ProductsList
+      target={{ kind: "brand", brandId }}
+      params={await searchParams}
+      title="Products"
+      description={`Everything shoppers can scan from ${brand.name}. A tag shows exactly what's recorded here.`}
+      actions={actions}
+      empty={actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    />
+  );
 }

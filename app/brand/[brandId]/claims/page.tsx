@@ -1,5 +1,16 @@
-import { activeBrand } from "@/lib/brand-access";
-export default async function Page({ params }: { params: Promise<{ brandId: string }> }) {
-  await activeBrand((await params).brandId);
-  return <section className="space-y-3"><h2 className="text-2xl font-semibold">Claims</h2><p className="text-ink-muted">This area is being prepared. Your brand data will appear here when claims is available.</p></section>;
+import type { Metadata } from "next";
+import { ClaimsList } from "@/components/claims/claims-list";
+
+export const metadata: Metadata = { title: "Claims" };
+
+export default async function BrandClaimsPage({ params, searchParams }: PageProps<"/brand/[brandId]/claims">) {
+  const { brandId } = await params;
+  return (
+    <ClaimsList
+      scope={{ kind: "brand", brandId }}
+      params={await searchParams}
+      title="Claims"
+      description="Shoppers who bought your pieces send receipts here. Approving one makes them the verified owner; oldest first."
+    />
+  );
 }

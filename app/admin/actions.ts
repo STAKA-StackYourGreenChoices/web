@@ -26,19 +26,24 @@ const optionalUrl = z
 
 /* ---------- Products ---------- */
 
-export async function deleteProduct(productId: string): Promise<FormState> {
+/** Hides a product from scans and search (or shows it again). */
+export async function setProductHidden(productId: string, hidden: boolean, reason?: string): Promise<FormState> {
   await requireAdmin();
+  const trimmed = reason?.trim();
   try {
-    await api(`/products/${productId}`, { method: "DELETE" });
+    await api(`/admin/products/${productId}/${hidden ? "hide" : "unhide"}`, {
+      method: "POST",
+      json: hidden && trimmed && trimmed.length >= 3 ? { reason: trimmed.slice(0, 500) } : {},
+    });
   } catch (error) {
     return {
       status: "error",
-      message: error instanceof ApiError ? error.message : "The product couldn't be deleted. Try again.",
+      message: error instanceof ApiError ? error.message : "That couldn't be saved. Try again.",
     };
   }
   revalidatePath("/admin/products");
-  revalidatePath("/admin/brands");
-  return { status: "success", message: "Product deleted" };
+  revalidatePath(`/admin/products/${productId}`);
+  return { status: "success" };
 }
 
 /* ---------- Brands ---------- */
@@ -97,42 +102,4 @@ export async function deleteBrand(brandId: string): Promise<FormState> {
   }
   revalidatePath("/admin/brands");
   return { status: "success", message: "Brand deleted" };
-}
-
-/* ---------- Ownership claims ---------- */
-
-export async function approveClaim(claimId: string): Promise<FormState> {
-  await requireAdmin();
-  try {
-    await api(`/claims/${claimId}/approve`, { method: "POST" });
-  } catch (error) {
-    return {
-      status: "error",
-      message: error instanceof ApiError ? error.message : "The claim couldn't be approved. Try again.",
-    };
-  }
-  revalidatePath("/admin/claims");
-  return { status: "success", message: "Approved. The shopper is now the verified owner." };
-}
-
-export async function rejectClaim(claimId: string, _: FormState, formData: FormData): Promise<FormState> {
-  await requireAdmin();
-  const reason = String(formData.get("reason") ?? "").trim();
-  if (reason.length < 3) {
-    return { status: "error", fieldErrors: { reason: ["Tell the shopper what was wrong so they can fix it"] } };
-  }
-  if (reason.length > 500) {
-    return { status: "error", fieldErrors: { reason: ["Keep the reason under 500 characters"] }, values: { reason } };
-  }
-  try {
-    await api(`/claims/${claimId}/reject`, { method: "POST", json: { reason } });
-  } catch (error) {
-    return {
-      status: "error",
-      message: error instanceof ApiError ? error.message : "The claim couldn't be rejected. Try again.",
-      values: { reason },
-    };
-  }
-  revalidatePath("/admin/claims");
-  return { status: "success", message: "Rejected. The shopper will see your reason." };
 }

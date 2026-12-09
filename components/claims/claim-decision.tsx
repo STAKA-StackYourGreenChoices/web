@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/format";
 import { idle, type FormState } from "@/lib/form-state";
 import type { ClaimDetail } from "@/lib/types";
-import { approveClaim, rejectClaim } from "../../actions";
+import { approveBrandClaim, rejectBrandClaim } from "@/lib/claim-actions";
 
 const COMMON_REASONS = [
   "The receipt is too blurry to read",
@@ -21,14 +21,14 @@ const COMMON_REASONS = [
   "Part of the receipt is cut off",
 ];
 
-/** Approve, or reject with a reason the shopper will read. Already-decided claims show the outcome. */
-export function ClaimDecision({ claim }: { claim: ClaimDetail }) {
+/** The brand approves, or rejects with a reason the shopper will read. Decided claims show the outcome. */
+export function ClaimDecision({ claim, brandId }: { claim: ClaimDetail; brandId: string }) {
   const router = useRouter();
   const [approving, startApproving] = useTransition();
   const [approveError, setApproveError] = useState<string>();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
-  const [state, rejectAction] = useActionState(rejectClaim.bind(null, claim.id), idle);
+  const [state, rejectAction] = useActionState(rejectBrandClaim.bind(null, brandId, claim.id), idle);
 
   // Each result is handled once (see the product form for why).
   const handled = useRef<FormState | null>(null);
@@ -36,8 +36,8 @@ export function ClaimDecision({ claim }: { claim: ClaimDetail }) {
     if (state.status !== "success" || handled.current === state) return;
     handled.current = state;
     toast.success(state.message);
-    router.push("/admin/claims");
-  }, [state, router]);
+    router.push(`/brand/${brandId}/claims`);
+  }, [state, router, brandId]);
 
   if (claim.status !== "PENDING") {
     const approved = claim.status === "APPROVED";
@@ -49,7 +49,7 @@ export function ClaimDecision({ claim }: { claim: ClaimDetail }) {
         <p className="flex items-center gap-2 font-semibold">
           {approved ? <BadgeCheck className="size-5 text-forest" aria-hidden /> : <CircleX className="size-5 text-rust" aria-hidden />}
           {approved ? "Approved" : "Rejected"} {formatDate(claim.reviewedAt)}
-          {claim.reviewedByName && ` by ${claim.reviewedByName}`}
+          {claim.decidedBy === "ADMIN" ? " by STAKA" : claim.reviewedByName && ` by ${claim.reviewedByName}`}
         </p>
         {claim.rejectionReason && <p className="mt-2 text-sm">Reason given: &ldquo;{claim.rejectionReason}&rdquo;</p>}
       </section>
@@ -58,13 +58,13 @@ export function ClaimDecision({ claim }: { claim: ClaimDetail }) {
 
   const approve = () =>
     startApproving(async () => {
-      const result = await approveClaim(claim.id);
+      const result = await approveBrandClaim(brandId, claim.id);
       if (result.status === "error") {
         setApproveError(result.message);
         return;
       }
       toast.success(result.message);
-      router.push("/admin/claims");
+      router.push(`/brand/${brandId}/claims`);
     });
 
   const reasonErrors = state.fieldErrors?.reason;

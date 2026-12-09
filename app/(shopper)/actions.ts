@@ -163,3 +163,25 @@ export async function setShowInWardrobe(cardId: string, show: boolean): Promise<
   revalidatePath("/wardrobe");
   return { status: "success" };
 }
+
+/** Asks STAKA to look again at the brand's rejection of the latest receipt. */
+export async function disputeClaim(cardId: string, _: FormState, formData: FormData): Promise<FormState> {
+  await requireSession();
+  const message = String(formData.get("message") ?? "").trim();
+  if (message.length < 10) {
+    return { status: "error", fieldErrors: { message: ["Write at least 10 characters so STAKA knows what to check"] } };
+  }
+  if (message.length > 1000) {
+    return { status: "error", fieldErrors: { message: ["Keep it under 1,000 characters"] } };
+  }
+  try {
+    await api(`/digital-cards/${cardId}/ownership/dispute`, { method: "POST", json: { message } });
+  } catch (error) {
+    return {
+      status: "error",
+      message: error instanceof ApiError ? error.message : "Your request couldn't be sent. Try again.",
+    };
+  }
+  revalidatePath(`/tags/${cardId}`);
+  return { status: "success", message: "Sent. STAKA will look at it and reply here." };
+}
