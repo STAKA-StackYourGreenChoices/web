@@ -4,7 +4,10 @@ export type Role = "USER" | "ADMIN";
 
 export interface User {
   id: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
+  phoneVerified: boolean;
+  hasPassword?: boolean;
   name: string;
   role: Role;
   emailVerified: boolean;

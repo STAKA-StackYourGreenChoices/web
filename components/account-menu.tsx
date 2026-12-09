@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function AccountMenu({ name, email }: { name: string; email: string }) {
+export function AccountMenu({ name, email }: { name: string; email: string | null }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

@@ -6,6 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import { fieldErrorsFrom, textValues, type FormState } from "@/lib/form-state";
 import { clearSession, getRefreshToken, saveSession } from "@/lib/session";
 import type { AuthTokens } from "@/lib/types";
+import { safeNext } from "@/lib/safe-next";
 
 const email = z.email("Enter an email address like name@example.com");
 const newPassword = z
@@ -14,9 +15,6 @@ const newPassword = z
   .max(128, "Use 128 characters or fewer");
 
 /** Only same-site paths, so a crafted ?next= can't send people elsewhere. */
-function safeNext(value: string | undefined) {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/wardrobe";
-}
 
 export async function login(_: FormState, formData: FormData): Promise<FormState> {
   const values = textValues(formData);
@@ -78,7 +76,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
     }
     return { status: "error", message: messageOf(error), values: keep };
   }
-  redirect("/wardrobe?welcome=1");
+  redirect(values.next ? safeNext(values.next) : "/wardrobe?welcome=1");
 }
 
 export async function requestPasswordReset(_: FormState, formData: FormData): Promise<FormState> {
