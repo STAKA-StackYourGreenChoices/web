@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ShareExtras } from "@/components/share/share-extras";
+import { shareNetworks, withChannel } from "@/lib/share";
 import type { WardrobeShareStatus } from "@/lib/types";
 import { shareWardrobe, stopWardrobeSharing } from "../actions";
 
@@ -51,12 +53,7 @@ export function WardrobeSharePanel({ status, origin }: { status: WardrobeShareSt
 
   const url = slug ? `${origin}/w/${slug}` : "";
   const text = "My wardrobe of verified pieces on STAKA.";
-  const networks = [
-    { name: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}` },
-    { name: "X", href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}` },
-    { name: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
-    { name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
-  ];
+  const networks = url ? shareNetworks(url, text) : [];
 
   const create = () =>
     startTransition(async () => {
@@ -83,7 +80,7 @@ export function WardrobeSharePanel({ status, origin }: { status: WardrobeShareSt
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(withChannel(url, "copy"));
       setCopied(true);
       toast.success("Link copied");
       setTimeout(() => setCopied(false), 2000);
@@ -126,7 +123,9 @@ export function WardrobeSharePanel({ status, origin }: { status: WardrobeShareSt
           <div className="flex flex-wrap gap-2">
             {canNativeShare && (
               <Button
-                onClick={() => navigator.share({ title: "My STAKA wardrobe", text, url }).catch(() => undefined)}
+                onClick={() =>
+                  navigator.share({ title: "My STAKA wardrobe", text, url: withChannel(url, "native") }).catch(() => undefined)
+                }
               >
                 <Share2 aria-hidden />
                 Share…
@@ -141,6 +140,8 @@ export function WardrobeSharePanel({ status, origin }: { status: WardrobeShareSt
               </Button>
             ))}
           </div>
+          <ShareExtras kind="w" slug={slug} origin={origin} title="My STAKA wardrobe" />
+
           <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <a
               href={`/w/${slug}`}

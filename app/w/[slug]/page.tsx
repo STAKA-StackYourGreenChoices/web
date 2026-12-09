@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 import { variantLabel } from "@/lib/catalog";
 import { formatDate } from "@/lib/format";
+import { publicOrigin } from "@/lib/public-origin";
 import { loadPublicWardrobe, pieces } from "@/lib/wardrobe";
 
 export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const origin = await publicOrigin();
   const wardrobe = await loadPublicWardrobe(slug);
   if (!wardrobe) return { title: "Wardrobe not shared", robots: { index: false } };
   const title = `${wardrobe.ownerFirstName}'s wardrobe`;
@@ -18,6 +20,11 @@ export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Prom
     title,
     description,
     robots: { index: false },
+    alternates: {
+      types: {
+        "application/json+oembed": `${origin}/api/oembed?url=${encodeURIComponent(`${origin}/w/${slug}`)}`,
+      },
+    },
     openGraph: { title, description, type: "website", siteName: "STAKA" },
     twitter: { card: "summary_large_image", title, description },
   };
@@ -95,6 +102,16 @@ export default async function SharedWardrobePage({ params }: PageProps<"/w/[slug
                         tag
                       )}
                       {label && <p className="text-sm text-ink-muted">{label}</p>}
+                      {piece.brandUrl && (
+                        <a
+                          href={piece.brandUrl}
+                          target="_blank"
+                          rel="noopener nofollow"
+                          className="text-sm font-medium text-indigo underline decoration-indigo/40 underline-offset-4"
+                        >
+                          Shop {piece.product.brand.name}
+                        </a>
+                      )}
                     </li>
                   );
                 })}

@@ -184,7 +184,7 @@ export function HangTag({
                         aria-hidden
                       />
                       <span className="text-ink-muted">
-                        Figures stated by the brand
+                        Stated by the brand
                       </span>
                     </>
                   )}

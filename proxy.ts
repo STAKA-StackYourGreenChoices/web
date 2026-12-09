@@ -58,7 +58,9 @@ export async function proxy(request: NextRequest) {
     pathname === "/privacy" || pathname === "/terms" || pathname === "/goodbye" || pathname === "/api/health" ||
     // Shared tags and wardrobes (and their images) are open to anyone with the link.
     pathname.startsWith("/t/") ||
-    pathname.startsWith("/w/");
+    pathname.startsWith("/w/") ||
+    pathname.startsWith("/embed/") ||
+    pathname === "/api/oembed";
 
   let response: NextResponse;
   if (!claims && !isPublic) {

@@ -5,10 +5,12 @@ import { HangTag } from "@/components/hang-tag";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 import { formatCarbon, formatDate } from "@/lib/format";
+import { publicOrigin } from "@/lib/public-origin";
 import { loadPublicTag } from "@/lib/tag-image";
 
 export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const origin = await publicOrigin();
   const tag = await loadPublicTag(slug);
   if (!tag) return { title: "Tag not shared", robots: { index: false } };
   const title = `${tag.ownerFirstName}'s ${tag.product.name}`;
@@ -21,6 +23,11 @@ export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Prom
     title,
     description,
     robots: { index: false },
+    alternates: {
+      types: {
+        "application/json+oembed": `${origin}/api/oembed?url=${encodeURIComponent(`${origin}/t/${slug}`)}`,
+      },
+    },
     openGraph: { title, description, type: "website", siteName: "STAKA" },
     twitter: { card: "summary_large_image", title, description },
   };
@@ -64,6 +71,14 @@ export default async function SharedTagPage({ params }: PageProps<"/t/[slug]">) 
                 </p>
                 <h1 className="mt-2 text-3xl font-semibold">{tag.product.name}</h1>
                 <p className="mt-1 text-ink-muted">by {tag.product.brand.name}</p>
+                {tag.brandUrl && (
+                  <Button asChild variant="outline" size="sm" className="mt-3">
+                    <a href={tag.brandUrl} target="_blank" rel="noopener nofollow">
+                      Shop {tag.product.brand.name}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </Button>
+                )}
               </div>
               {tag.product.description && <p className="text-lg">{tag.product.description}</p>}
 
@@ -72,7 +87,7 @@ export default async function SharedTagPage({ params }: PageProps<"/t/[slug]">) 
                 <p className="mt-1 text-sm text-ink-muted">
                   {tag.verifiedBy === "ORDER_MATCH"
                     ? "Matched to a paid order"
-                    : "A receipt was reviewed by the STAKA team"}{" "}
+                    : "A receipt was checked"}{" "}
                   on {formatDate(tag.verifiedAt)}.
                   {tag.product.sustainabilityInfo &&
                     (tag.product.sustainabilityInfo.verified

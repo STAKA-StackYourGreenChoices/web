@@ -8,6 +8,7 @@ import type { PublicTag } from "./types";
 
 export const WIDE = { width: 1200, height: 630 };
 export const STORY = { width: 1080, height: 1920 };
+export const SQUARE = { width: 1080, height: 1080 };
 
 export const C = {
   paper: "#FBFAF7",
@@ -93,8 +94,8 @@ export async function inlineImage(raw?: string): Promise<string | null> {
  * Draws a shared tag as a PNG. "wide" is the 1200×630 link preview;
  * "story" is 1080×1920 for Instagram and WhatsApp stories.
  */
-export async function renderTagImage(tag: PublicTag | null, format: "wide" | "story") {
-  const size = format === "wide" ? WIDE : STORY;
+export async function renderTagImage(tag: PublicTag | null, format: "wide" | "story" | "square") {
+  const size = format === "wide" ? WIDE : format === "story" ? STORY : SQUARE;
   if (!tag) {
     return new ImageResponse(
       (
@@ -192,6 +193,21 @@ export async function renderTagImage(tag: PublicTag | null, format: "wide" | "st
       </div>
     </div>
   );
+
+  if (format === "square") {
+    return new ImageResponse(
+      (
+        <div style={{ ...fill, background: C.forest, flexDirection: "column", alignItems: "center", padding: 56 }}>
+          <div style={{ display: "flex", fontSize: 40, fontWeight: 700, fontFamily: "Bricolage", color: C.paper, letterSpacing: -1 }}>staka</div>
+          <div style={{ display: "flex", flex: 1, alignItems: "center" }}>{hangTag}</div>
+          <div style={{ display: "flex", fontSize: 30, color: "rgba(251,250,247,0.8)", textAlign: "center" }}>
+            {tag.ownerFirstName} owns this {tag.product.name}
+          </div>
+        </div>
+      ),
+      await imageOptions(size),
+    );
+  }
 
   if (story) {
     return new ImageResponse(
