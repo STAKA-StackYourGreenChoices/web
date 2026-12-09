@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element -- product images come from arbitrary brand hosts */
 import Link from "next/link";
-import { Inbox, MessageSquareWarning, Shirt } from "lucide-react";
+import { Copy, Inbox, MessageSquareWarning, Shirt } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { claimsApiPath, claimsPagePath, type ClaimScope } from "@/lib/claims-scope";
 import { formatDate } from "@/lib/format";
+import { scoreBand } from "@/lib/receipt-check";
 import type { Claim, ClaimPage, ClaimStatus } from "@/lib/types";
 import { imageSrc } from "@/lib/images";
 import { cn } from "@/lib/utils";
@@ -34,10 +35,14 @@ export async function ClaimsList({
 }) {
   const status = (TABS.find((tab) => tab.status === params.status)?.status ?? "PENDING") as ClaimStatus;
   const page = Math.max(1, Number(params.page) || 1);
+  const sort = params.sort === "score" ? "score" : "date";
   const base = claimsPagePath(scope);
-  const result = await api<ClaimPage>(`${claimsApiPath(scope)}?status=${status}&page=${page}&limit=${PAGE_SIZE}`);
+  const result = await api<ClaimPage>(
+    `${claimsApiPath(scope)}?status=${status}&page=${page}&limit=${PAGE_SIZE}&sort=${sort}`,
+  );
   const last = Math.min(page * PAGE_SIZE, result.total);
-  const href = (target: number) => `${base}?status=${status}${target > 1 ? `&page=${target}` : ""}`;
+  const sortParam = sort === "score" ? "&sort=score" : "";
+  const href = (target: number) => `${base}?status=${status}${sortParam}${target > 1 ? `&page=${target}` : ""}`;
 
   return (
     <>
@@ -49,7 +54,7 @@ export async function ClaimsList({
           return (
             <Link
               key={tab.status}
-              href={`${base}?status=${tab.status}`}
+              href={`${base}?status=${tab.status}${sortParam}`}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "-mb-px inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-medium whitespace-nowrap",
@@ -62,6 +67,20 @@ export async function ClaimsList({
           );
         })}
       </nav>
+
+      <p className="mt-4 flex gap-3 text-sm">
+        <span className="text-ink-muted">Sort:</span>
+        {(["date", "score"] as const).map((option) => (
+          <Link
+            key={option}
+            href={`${base}?status=${status}${option === "score" ? "&sort=score" : ""}`}
+            aria-current={sort === option ? "true" : undefined}
+            className={cn("font-medium underline-offset-4", sort === option ? "text-ink underline" : "text-indigo hover:underline")}
+          >
+            {option === "date" ? "Oldest first" : "Best match first"}
+          </Link>
+        ))}
+      </p>
 
       {result.total === 0 ? (
         <section className="mt-8 flex flex-col items-start gap-3 rounded-xl border border-dashed border-line-strong bg-card px-6 py-10 sm:items-center sm:text-center">
@@ -132,6 +151,28 @@ function ClaimRow({ claim, href }: { claim: Claim; href: string }) {
           )}
         </div>
         <div className="flex w-full items-center justify-between gap-4 pl-[60px] text-sm text-ink-muted sm:w-auto sm:justify-end sm:pl-0">
+          {claim.isDuplicate && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-rust/10 px-2 py-0.5 text-xs font-medium text-rust">
+              <Copy className="size-3" aria-hidden />
+              Reused receipt
+            </span>
+          )}
+          {claim.score !== undefined ? (
+            <span
+              title="Automatic check score"
+              className={cn(
+                "rounded-full px-2 py-0.5 text-xs font-semibold tabular",
+                scoreBand(claim.score) === "strong" && "bg-moss/15 text-forest",
+                scoreBand(claim.score) === "mixed" && "bg-ochre/15 text-ink",
+                scoreBand(claim.score) === "weak" && "bg-rust/10 text-rust",
+              )}
+            >
+              <span className="sr-only">Check score </span>
+              {claim.score}
+            </span>
+          ) : claim.analysisStatus === "PENDING" ? (
+            <span className="text-xs">Checking…</span>
+          ) : null}
           <span className="tabular">
             {claim.method === "ORDER_MATCH" ? "Order match" : `Receipt ${claim.receiptAttempt ?? "?"} of 5`}
           </span>

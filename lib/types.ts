@@ -232,6 +232,35 @@ export interface Claim {
   brandId?: string;
   decidedBy?: ClaimDecider;
   dispute?: ClaimDispute;
+  /** The automatic receipt check (receipt claims only). */
+  analysisStatus?: ReceiptAnalysisStatus;
+  /** 0-100; higher is more convincing. */
+  score?: number;
+  /** The same receipt file was used by another shopper. */
+  isDuplicate?: boolean;
+}
+
+export type ReceiptAnalysisStatus = "PENDING" | "DONE" | "UNREADABLE" | "FAILED";
+
+/** What the automatic check read from a receipt. It advises; people decide. */
+export interface ReceiptAnalysis {
+  status: ReceiptAnalysisStatus;
+  source?: "pdf-text" | "ocr";
+  score?: number;
+  isDuplicate: boolean;
+  /** STAKA admins only: the other claim with the same file. */
+  duplicateOfClaimId?: string;
+  shopName?: string;
+  purchaseDate?: string;
+  /** Minor units (paise). */
+  totalMinor?: number;
+  lines: { text: string; amountMinor: number }[];
+  brandMatch?: boolean;
+  productMatch?: boolean;
+  dateOk?: boolean;
+  error?: string;
+  text?: string;
+  completedAt?: string;
 }
 
 export interface ClaimPage {
@@ -243,6 +272,7 @@ export interface ClaimPage {
 
 export interface ClaimDetail extends Claim {
   history: Claim[];
+  analysis?: ReceiptAnalysis;
 }
 
 /** One product (style) an import creates or updates, with its rows grouped. */

@@ -11,6 +11,7 @@ import type { Claim, ClaimDetail, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ClaimDecision } from "./claim-decision";
 import { OverrulePanel } from "./overrule-panel";
+import { ReceiptCheckPanel } from "./receipt-check-panel";
 
 /**
  * One claim with its receipt and history. A brand decides pending claims;
@@ -89,6 +90,8 @@ export async function ClaimDetailView({ scope, id }: { scope: ClaimScope; id: st
               {claim.dispute.resolutionNote && <p className="mt-2 text-ink-muted">STAKA: {claim.dispute.resolutionNote}</p>}
             </section>
           )}
+
+          <ReceiptCheckPanel claim={claim} adminBase={scope.kind === "admin" ? base : undefined} />
 
           {scope.kind === "brand" ? (
             <ClaimDecision claim={claim} brandId={scope.brandId} />
