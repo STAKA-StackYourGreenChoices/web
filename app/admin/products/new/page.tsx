@@ -3,7 +3,7 @@ import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { api } from "@/lib/api";
 import type { BrandSummary } from "@/lib/types";
-import { ProductForm } from "../product-form";
+import { ProductForm } from "@/components/catalog/product-form";
 
 export const metadata: Metadata = { title: "Add product" };
 
@@ -16,7 +16,7 @@ export default async function NewProductPage() {
         title="Add product"
         description="Shoppers find this product by scanning its barcode."
       />
-      <ProductForm brands={brands} />
+      <ProductForm target={{ kind: "admin" }} brands={brands} />
     </>
   );
 }

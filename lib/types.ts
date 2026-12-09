@@ -38,17 +38,66 @@ export interface SustainabilityInfo {
   certifierName?: string;
 }
 
+export type ProductCategory =
+  | "TOPS"
+  | "BOTTOMS"
+  | "DRESSES"
+  | "OUTERWEAR"
+  | "KNITWEAR"
+  | "ACTIVEWEAR"
+  | "INNERWEAR"
+  | "FOOTWEAR"
+  | "BAGS"
+  | "ACCESSORIES"
+  | "OTHER";
+
+/** Another shop's code for a variant. */
+export interface SkuAlias {
+  id: string;
+  code: string;
+  source?: string;
+}
+
+/** One size/colour of a product, with its own barcode and SKU. */
+export interface ProductVariant {
+  id: string;
+  gtin: string;
+  sku: string;
+  size?: string;
+  colour?: string;
+  isPrimary: boolean;
+  aliases: SkuAlias[];
+}
+
 export interface Product {
   id: string;
+  /** The primary variant's GTIN (14 digits). */
   gtin: string;
   sku: string;
   name: string;
   description?: string;
   imageUrl?: string;
+  category?: ProductCategory;
+  styleCode?: string;
   brand: Brand;
+  /** Every size/colour, primary first. */
+  variants: ProductVariant[];
   sustainabilityInfo?: SustainabilityInfo;
   createdAt: string;
   updatedAt: string;
+}
+
+/** A barcode lookup: the product plus the variant that barcode belongs to. */
+export interface ProductLookup extends Product {
+  matchedVariant?: ProductVariant;
+}
+
+/** Body of a 409 when a code belongs to another product. */
+export interface CodeConflict {
+  message: string;
+  /** e.g. `variants.2.sku` */
+  field: string;
+  code: string;
 }
 
 export interface ProductPage {
@@ -77,6 +126,8 @@ export interface DigitalCard {
   createdAt: string;
   user: { id: string; name: string };
   product: Product;
+  /** The size/colour that was scanned. */
+  variant?: ProductVariant;
   ownership: Ownership;
   /** Present while the tag is publicly shared. */
   share?: ShareLink;
@@ -124,13 +175,29 @@ export interface ClaimDetail extends Claim {
   history: Claim[];
 }
 
+/** One product (style) an import creates or updates, with its rows grouped. */
+export interface ImportProduct {
+  action: "CREATE" | "UPDATE";
+  styleCode?: string;
+  name: string;
+  brandName: string;
+  category?: ProductCategory;
+  rows: number[];
+  variants: number;
+  newVariants: number;
+}
+
 export interface ImportReport {
   dryRun: boolean;
   totalRows: number;
+  /** Products created / updated. */
   created: number;
   updated: number;
+  variantsCreated: number;
+  variantsUpdated: number;
   failed: number;
   brandsCreated: string[];
+  products: ImportProduct[];
   errors: { row: number; gtin?: string; messages: string[] }[];
 }
 

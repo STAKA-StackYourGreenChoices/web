@@ -5,20 +5,21 @@ import { BackLink } from "@/components/back-link";
 import { HangTag } from "@/components/hang-tag";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
+import { CATEGORY_LABELS, variantLabel } from "@/lib/catalog";
 import { displayGtin, formatCarbon } from "@/lib/format";
-import type { DigitalCard, Product } from "@/lib/types";
+import type { DigitalCard, ProductLookup } from "@/lib/types";
 import { AddToWardrobe } from "./add-to-wardrobe";
 
 export const metadata: Metadata = { title: "Product" };
 
 type Lookup =
-  | { kind: "found"; product: Product }
+  | { kind: "found"; product: ProductLookup }
   | { kind: "invalid"; message: string }
   | { kind: "unknown" };
 
 async function lookup(gtin: string): Promise<Lookup> {
   try {
-    return { kind: "found", product: await api<Product>(`/products/gtin/${encodeURIComponent(gtin)}`) };
+    return { kind: "found", product: await api<ProductLookup>(`/products/gtin/${encodeURIComponent(gtin)}`) };
   } catch (error) {
     if (error instanceof ApiError && error.status === 400) return { kind: "invalid", message: error.message };
     if (error instanceof ApiError && error.status === 404) return { kind: "unknown" };
@@ -57,6 +58,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[gtin
   const { product } = result;
   const owned = mine.find((card) => card.product.id === product.id);
   const info = product.sustainabilityInfo;
+  const scanned = variantLabel(product.matchedVariant);
+  const otherSizes = product.variants
+    .filter((variant) => variant.id !== product.matchedVariant?.id)
+    .map((variant) => variantLabel(variant))
+    .filter(Boolean);
 
   return (
     <>
@@ -70,7 +76,22 @@ export default async function ProductPage({ params }: PageProps<"/products/[gtin
           <div>
             <p className="font-medium text-ink-muted">{product.brand.name}</p>
             <h1 className="mt-1 text-3xl font-semibold">{product.name}</h1>
+            {(scanned || product.category) && (
+              <p className="mt-2 flex flex-wrap gap-2 text-sm">
+                {scanned && (
+                  <span className="rounded-full border border-forest/30 bg-moss/10 px-3 py-1 font-medium text-forest">
+                    You scanned: {scanned}
+                  </span>
+                )}
+                {product.category && (
+                  <span className="rounded-full border px-3 py-1 text-ink-muted">{CATEGORY_LABELS[product.category]}</span>
+                )}
+              </p>
+            )}
             {product.description && <p className="mt-3 text-lg text-ink">{product.description}</p>}
+            {otherSizes.length > 0 && (
+              <p className="mt-2 text-sm text-ink-muted">Also made in: {otherSizes.join(", ")}.</p>
+            )}
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -85,7 +106,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[gtin
                 </Button>
               </>
             ) : (
-              <AddToWardrobe gtin={product.gtin} />
+              <AddToWardrobe gtin={product.matchedVariant?.gtin ?? product.gtin} />
             )}
           </div>
 
