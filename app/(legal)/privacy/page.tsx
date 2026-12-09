@@ -1,0 +1,11 @@
+import Link from "next/link";
+export const metadata = { title: "Privacy" };
+export default function PrivacyPage() {
+  return <><h1>Privacy at STAKA</h1><p>STAKA uses your account details to sign you in, keep your digital wardrobe, verify ownership and deliver the notifications you choose.</p>
+    <h2>What we store</h2><p>Depending on what you use, this includes your name, email or phone, garment tags, ownership claims and receipts, brand applications and memberships, points, and activity. Receipts and business documents are private. They are available to authorised reviewers through short-lived links.</p>
+    <h2>What sharing makes public</h2><p>Sharing is optional. A public tag shows your first name, the product and ownership-verification details. It does not publish your receipt, email or phone. Stopping a share disables the STAKA link; it cannot recall screenshots, downloaded images or copies held by social platforms.</p>
+    <h2>Cookies and view counts</h2><p>We use secure, HTTP-only sign-in cookies. Public sharing features may use a first-party staka_aid cookie to recognise a browser for view measurement. It is not an advertising identifier. The API counts public tag views using a daily hash of the visitor’s IP; it does not store the raw IP in those events.</p>
+    <h2>Your choices</h2><p>You can update your profile, manage notifications, download your account data and request account deletion in <Link className="underline" href="/account">Account settings</Link>. Confirmation requires your password or a code sent to your verified phone.</p>
+    <h2>Deletion and retained records</h2><p>Deletion removes direct account identifiers and revokes access and public shares. Private-file cleanup is scheduled and retried if storage is unavailable. Some transaction records, claim decisions and an account identifier remain to preserve business records. Backups and provider records are handled separately; deletion is not an immediate purge of every historical copy.</p>
+    <h2>Service providers and release information</h2><p>Hosting, private storage and email or SMS providers process information needed to operate the service. Before public launch, STAKA will publish its operator and privacy contact details, provider information and specific retention periods here.</p></>;
+}

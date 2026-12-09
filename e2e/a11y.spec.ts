@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 // Extend this list as routes are added. A route listed here that does not exist
 // yet fails the suite, which is the point: it keeps the list honest.
-const routes = ["/"];
+const routes = ["/", "/privacy", "/terms"];
 
 for (const path of routes) {
   test(`${path} has no serious accessibility violations`, async ({ page }) => {
