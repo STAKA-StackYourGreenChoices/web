@@ -23,6 +23,7 @@ export async function addToWardrobe(gtin: string): Promise<FormState> {
     };
   }
   revalidatePath("/wardrobe");
+  await api("/events", { method: "POST", json: { cardId: card.id, type: "SCAN", channel: "direct" } }).catch(() => undefined);
   redirect(`/tags/${card.id}?added=1`);
 }
 

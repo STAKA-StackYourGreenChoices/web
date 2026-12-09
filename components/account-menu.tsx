@@ -38,6 +38,7 @@ export function AccountMenu({ name, email }: { name: string; email: string | nul
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild><Link href="/account" className="min-h-11">Account settings</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/activity" className="min-h-11">Activity</Link></DropdownMenuItem>
         <form action={logout}>
           <DropdownMenuItem asChild>
             <button type="submit" className="w-full min-h-11 sm:min-h-9">

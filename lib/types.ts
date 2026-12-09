@@ -327,3 +327,7 @@ export interface SignedLink {
   url: string;
   expiresAt: string;
 }
+export interface Impact { cards: number; verified: number; shares: number; views: number; }
+export interface ActivityEvent { id: string; type: string; channel: string; cardId: string | null; createdAt: string; }
+export interface EventCount { type?: string; channel?: string; _count: { _all: number }; }
+export interface TopProduct { productId: string; name: string; events: number; }
