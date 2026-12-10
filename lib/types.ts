@@ -336,3 +336,71 @@ export interface NotificationSettings { email: boolean; push: boolean; brandClai
 export interface PointsEntry { id: string; amount: number; remaining: number; ruleKey: string | null; reason: string | null; expiresAt: string | null; reversedAt: string | null; createdAt: string; }
 export interface PointsHistory { balance: number; entries: PointsEntry[]; }
 export interface RewardRule { key: string; points: number; dailyCap: number; enabled: boolean; }
+
+export interface RewardBrand {
+  id: string;
+  name: string;
+  logoUrl?: string;
+  websiteUrl?: string;
+}
+
+export type RewardStatus = "DRAFT" | "ACTIVE" | "PAUSED" | "ARCHIVED";
+
+/** Something a shopper can exchange points for. */
+export interface Reward {
+  id: string;
+  title: string;
+  description?: string;
+  imageUrl?: string;
+  terms?: string;
+  pointsCost: number;
+  startsAt?: string;
+  endsAt?: string;
+  maxPerUser: number;
+  brand: RewardBrand;
+  inStock: boolean;
+}
+
+export interface RewardStock {
+  total: number;
+  available: number;
+  redeemed: number;
+  expired: number;
+}
+
+/** A reward as its brand team and STAKA admins see it. */
+export interface ManagedReward extends Reward {
+  status: RewardStatus;
+  disabledAt?: string;
+  disabledReason?: string;
+  stock: RewardStock;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RewardStats {
+  stock: RewardStock;
+  redemptions: number;
+  redemptionsLast30Days: number;
+  pointsSpent: number;
+  uniqueShoppers: number;
+}
+
+export interface CodeUploadReport {
+  added: number;
+  duplicates: number;
+  errors: { row: number; message: string }[];
+}
+
+/** A redeemed voucher, with its code. */
+export interface Redemption {
+  id: string;
+  reward: Reward;
+  code: string;
+  expiresAt?: string;
+  pointsSpent: number;
+  createdAt: string;
+  /** The shopper's balance after this redemption. */
+  balance: number;
+}
+
