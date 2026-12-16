@@ -46,7 +46,7 @@ const productSchema = z
     carbonScoreGrams: z.string().optional(),
     recyclabilityPercent: z.string().optional(),
     verified: z.string().optional(),
-    certifierName: optionalText(200, "Certifier"),
+    certifierName: optionalText(200, "Certifier").optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.hasSustainability) return;
